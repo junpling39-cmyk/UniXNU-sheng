@@ -63,7 +63,7 @@ concurrency:
 
 jobs:
   package:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 360
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
@@ -72,7 +72,11 @@ jobs:
         with:
           path: device
           submodules: recursive
-
+      - name: patch ShengUfs for dualboot
+        run: |
+          df -h /
+          curl -fsSL https://github.com/fuxuanni0746-creator/ShengUfs/commit/069e7e26502a505cf8ea4318efbf9e4177437c9c.diff | git -C device/drivers/ShengUfs apply
+          grep -n 'native-ufs-partition' device/drivers/ShengUfs/RootLayout.h
       - name: resolve refs and build paths
         id: refs
         env:
